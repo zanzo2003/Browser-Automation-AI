@@ -74,7 +74,7 @@ export async function fill_by_css_selector( page , selector, dataToFill){
         if(element == '' || element == z.undefined() || element == z.null()){
           return "Selector not found, Please use different tool or Selector"
         }
-        console.log(`Data Filled in selector : ${placeholder} - data : ${dataToFill}`);
+        console.log(`Data Filled in selector : ${selector} - data : ${dataToFill}`);
         return element;
     } catch (error) {
         console.log('Error in filling selector : ', error);
