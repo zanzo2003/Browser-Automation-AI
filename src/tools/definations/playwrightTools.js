@@ -10,6 +10,8 @@ import {
   fill_by_css_selector,
   press_key,
   scrape_html,
+  click_element,
+  extract_dom_elements
 } from "../functions/playwrightFunctions.js";
 
 // ---- State management ----
@@ -92,13 +94,13 @@ export const pageScreenshot = tool({
 // Fill by Placeholder
 export const fillByPlaceholder = tool({
   name: "fill_by_placeholder",
-  description: "Types text into an input field identified by its placeholder attribute.",
+  description: "Types text into an input field identified by its placeholder attribute. For using placeholder always verify the real plceholder value by the HTML or by processing screenshot",
   parameters: {
     type: "object",
     properties: {
       placeholder: {
         type: "string",
-        description: "The placeholder text of the input field (e.g. 'Email', 'Password')",
+        description: "The placeholder text of the input field",
       },
       value: {
         type: "string",
@@ -108,6 +110,7 @@ export const fillByPlaceholder = tool({
     required: ["placeholder", "value"],
     additionalProperties: false,
   },
+  needsApproval: true,
   async execute({ placeholder, value }) {
     if (!page) return "Please open a page first";
     return await fill_by_placeholder(page, placeholder, value);
@@ -175,6 +178,50 @@ export const scrapeHtml = tool({
   },
 });
 
+
+// getByRole Tool
+export const clickElement = tool({
+  name: "click_element",
+  description: "Clicks on an element. It first tries to find the element by its visible text or role, then falls back to a CSS selector.",
+  parameters: {
+    type: "object",
+    properties: {
+      target: {
+        type: "string",
+        description: "he text of the element or its CSS selector.",
+      }
+    },
+    required: ["target"],
+    additionalProperties: false,
+  },
+  async execute({ target }) {
+    if (!page) return "Please open a page first";
+    return await click_element(page, target);
+  },
+});
+
+
+
+// get DOM elements
+export const getDOMElement = tool({
+  name: "get_dom_elements",
+  description: "This tool extracts all visible interactive elements (like links, buttons, and inputs) from the current page’s DOM and returns their text and CSS selectors.",
+  parameters: {
+    type: "object",
+    properties: {},
+    additionalProperties: false,
+  },
+  async execute() {
+    if(!page) return "Please open a page first";
+    return await extract_dom_elements(page);
+  },
+})
+
+
+
+
+
+
 // ---- Export all tools together ----
 export const tools = [
   openBrowser,
@@ -185,4 +232,6 @@ export const tools = [
   fillByCssSelector,
   pressKey,
   scrapeHtml,
+  clickElement,
+  getDOMElement
 ];
